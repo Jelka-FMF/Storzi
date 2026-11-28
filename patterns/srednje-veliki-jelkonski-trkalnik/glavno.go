@@ -23,8 +23,8 @@ const (
 	potencaPadanjaKrogel     = 3 // kako hitro pada svetlost v odvisnosti od r
 	potencaPadanjaEksplozije = 3
 
-	// praznoR, praznoG, praznoB = 0, 0, 0
-	praznoR, praznoG, praznoB = 20, 20, 20
+	praznoR, praznoG, praznoB = 0, 0, 0
+	// praznoR, praznoG, praznoB = 20, 20, 20
 	ozadjeR, ozadjeG, ozadjeB = 0, 100, 150
 
 	normalizacijaTrajektorije = 1.6
