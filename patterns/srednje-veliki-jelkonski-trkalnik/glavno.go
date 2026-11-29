@@ -1,9 +1,5 @@
 package main
 
-import (
-	"fmt"
-)
-
 const (
 	fps           = 60
 	casPotovanja  = 6 // sekund
@@ -17,7 +13,7 @@ const (
 	velikostEksplozije = 6
 	lupinaEksplozije   = 0.3
 
-	notranjiStozec = 0.2
+	notranjiStozec = 0.22
 	dvigDna        = 0.2
 
 	potencaPadanjaKrogel     = 3 // kako hitro pada svetlost v odvisnosti od r
@@ -44,44 +40,10 @@ var izbiraBarv = [...]Barva{
 }
 
 func main() {
-	lucke := parsajCsv()
-	meje := dobiMeje(lucke)
-    output := dobiOutput()
-
-	fmt.Fprintf(
-        output,
-		`#{"version": 0, "led_count": %d, "fps": %d}`+"\n",
-		len(lucke.tocke),
-        fps,
-	)
-
+	lucke, meje, output := NastaviJelko(fps)
 	dimenzije := dobiDimenzije(meje)
 	ozadje := narediOzadje(lucke, dimenzije)
 	for {
 		predvajajRun(lucke, dimenzije, ozadje, output)
 	}
-}
-
-type Barva struct {
-	r, g, b uint8
-}
-
-type Tocka struct {
-	x, y, z float64
-}
-
-type Lucke struct {
-	tocke []Tocka
-	ok    []bool
-}
-
-type Meje struct {
-	xmin, xmax,
-	ymin, ymax,
-	zmin, zmax float64
-}
-
-type Dimenzije struct {
-	dno  Tocka
-	h, r float64
 }

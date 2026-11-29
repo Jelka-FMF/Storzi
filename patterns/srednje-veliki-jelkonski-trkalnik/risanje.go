@@ -6,8 +6,32 @@ import (
 	"slices"
 )
 
+type Dimenzije struct {
+	Dno  Tocka
+	H, R float64
+}
+
+func dobiDimenzije(m Meje) (d Dimenzije) {
+	d.R = min(m.Xmax-m.Xmin, m.Ymax-m.Ymin) / 2
+	d.H = m.Zmax - m.Zmin
+	d.Dno = Tocka{(m.Xmax + m.Xmin) / 2, (m.Ymax + m.Ymin) / 2, m.Zmin}
+
+	d.Dno.Z += dvigDna * d.R
+	d.H -= dvigDna * d.R
+	return
+}
+
+func dimmajBarvo(b Barva, svetlost float64) Barva {
+	// možna optimizacija: fixed point integer math
+	return Barva{
+		uint8(float64(b.R) * svetlost),
+		uint8(float64(b.G) * svetlost),
+		uint8(float64(b.B) * svetlost),
+	}
+}
+
 func razdalja(a Tocka, b Tocka) float64 {
-	dx, dy, dz := a.x-b.x, a.y-b.y, a.z-b.z
+	dx, dy, dz := a.X-b.X, a.Y-b.Y, a.Z-b.Z
 	return math.Sqrt(dx*dx + dy*dy + dz*dz)
 }
 
@@ -18,27 +42,27 @@ func trajektorija(d Dimenzije, tau float64) Tocka {
 	tau = math.Pow(tau, normalizacijaTrajektorije)
 
 	phi := nObratov * 2 * math.Pi * tau
-	r := d.r * rTrajektorije * (1 - tau)
-	z := tau * d.h
+	r := d.R * rTrajektorije * (1 - tau)
+	z := tau * d.H
 	x := r * math.Cos(phi)
 	y := r * math.Sin(phi)
-	return Tocka{d.dno.x + x, d.dno.y + y, d.dno.z + z}
+	return Tocka{d.Dno.X + x, d.Dno.Y + y, d.Dno.Z + z}
 }
 
 func narediOzadje(lucke Lucke, d Dimenzije) []Barva {
 	barvaOzadja := Barva{ozadjeR, ozadjeG, ozadjeB}
 	prazno := Barva{praznoR, praznoG, praznoB}
 
-	ozadje := make([]Barva, len(lucke.tocke))
-	for i, tocka := range lucke.tocke {
-		if !lucke.ok[i] {
+	ozadje := make([]Barva, len(lucke.Tocke))
+	for i, tocka := range lucke.Tocke {
+		if !lucke.Ok[i] {
 			ozadje[i] = prazno
 			continue
 		}
-		xp, yp, zp := tocka.x-d.dno.x, tocka.y-d.dno.y, tocka.z-d.dno.z
+		xp, yp, zp := tocka.X-d.Dno.X, tocka.Y-d.Dno.Y, tocka.Z-d.Dno.Z
 		r := math.Sqrt(xp*xp + yp*yp)
 
-		rMax := d.r*(1-zp/d.h) - notranjiStozec*d.r
+		rMax := d.R*(1-zp/d.H) - notranjiStozec*d.R
 		if r <= rMax {
 			ozadje[i] = barvaOzadja
 		} else {
@@ -57,7 +81,7 @@ func izrisiFramePotovanje(
 	t float64, // delež končanja animacije
 ) []Barva {
 	t = math.Pow(t, pospesekDelcev) // da občutek pospeševanja
-	rK := dimenzije.r * rKrogel
+	rK := dimenzije.R * rKrogel
 
 	tau1 := tauTrcenja * t
 	tau2 := 1 - (1-tauTrcenja)*t
@@ -65,8 +89,8 @@ func izrisiFramePotovanje(
 	poz2 := trajektorija(dimenzije, tau2)
 
 	buffer := slices.Clone(ozadje)
-	for i, tocka := range lucke.tocke {
-		if !lucke.ok[i] {
+	for i, tocka := range lucke.Tocke {
+		if !lucke.Ok[i] {
 			continue
 		}
 		r1 := razdalja(poz1, tocka)
@@ -95,13 +119,13 @@ func izrisiFrameEksplozija(
 	tockaTrcenja Tocka,
 	t float64,
 ) []Barva {
-	rK := dimenzije.r * rKrogel
-	lupinaEksplozije := lupinaEksplozije * dimenzije.r
-	rEksplozije := rK + (dimenzije.r-rK)*t*velikostEksplozije
+	rK := dimenzije.R * rKrogel
+	lupinaEksplozije := lupinaEksplozije * dimenzije.R
+	rEksplozije := rK + (dimenzije.R-rK)*t*velikostEksplozije
 
 	buffer := slices.Clone(ozadje)
-	for i, tocka := range lucke.tocke {
-		if !lucke.ok[i] {
+	for i, tocka := range lucke.Tocke {
+		if !lucke.Ok[i] {
 			continue
 		}
 		r := razdalja(tockaTrcenja, tocka)
@@ -118,13 +142,4 @@ func izrisiFrameEksplozija(
 		buffer[i] = dimmajBarvo(barva, 1-math.Pow(dr/lupinaEksplozije, potencaPadanjaEksplozije))
 	}
 	return buffer
-}
-
-func dimmajBarvo(b Barva, svetlost float64) Barva {
-	// možna optimizacija: fixed point integer math
-	return Barva{
-		uint8(float64(b.r) * svetlost),
-		uint8(float64(b.g) * svetlost),
-		uint8(float64(b.b) * svetlost),
-	}
 }
