@@ -2,11 +2,11 @@ package main
 
 import (
 	"math/rand/v2"
-	"os"
 	"time"
+    "io"
 )
 
-func predvajajRun(lucke Lucke, dimenzije Dimenzije, ozadje []Barva) {
+func predvajajRun(lucke Lucke, dimenzije Dimenzije, ozadje []Barva, output io.Writer) {
 	barva1, barva2 := izberiBarvi()
 	tauTrcenja := paddingTrcenja + rand.Float64()*(1-2*paddingTrcenja)
 
@@ -15,7 +15,9 @@ func predvajajRun(lucke Lucke, dimenzije Dimenzije, ozadje []Barva) {
 		func(t float64) []Barva {
 			return izrisiFramePotovanje(lucke, dimenzije, ozadje, barva1, barva2, tauTrcenja, t)
 		},
-		outputtajFrame,
+		func(f []Barva) {
+            outputtajFrame(f, output)
+        },
 	)
 	tockaTrcenja := trajektorija(dimenzije, tauTrcenja)
 	predvajajAnimacijo(
@@ -23,7 +25,9 @@ func predvajajRun(lucke Lucke, dimenzije Dimenzije, ozadje []Barva) {
 		func(t float64) []Barva {
 			return izrisiFrameEksplozija(lucke, dimenzije, ozadje, barva1, barva2, tockaTrcenja, t)
 		},
-		outputtajFrame,
+		func(f []Barva) {
+            outputtajFrame(f, output)
+        },
 	)
 }
 
@@ -58,7 +62,7 @@ const hexCrke = "0123456789abcdef"
 
 var outBuf []byte
 
-func outputtajFrame(frame []Barva) {
+func outputtajFrame(frame []Barva, output io.Writer) {
 	n := len(frame)*6 + 2
 	if cap(outBuf) < n {
 		outBuf = make([]byte, n)
@@ -79,5 +83,6 @@ func outputtajFrame(frame []Barva) {
 
 	buf[0] = '#'
 	buf[i] = '\n'
-	os.Stdout.Write(buf)
+
+    output.Write(buf)
 }

@@ -46,16 +46,19 @@ var izbiraBarv = [...]Barva{
 func main() {
 	lucke := parsajCsv()
 	meje := dobiMeje(lucke)
-	dimenzije := dobiDimenzije(meje)
+    output := dobiOutput()
 
-	fmt.Printf(
+	fmt.Fprintf(
+        output,
 		`#{"version": 0, "led_count": %d, "fps": %d}`+"\n",
-		len(lucke.tocke), fps,
+		len(lucke.tocke),
+        fps,
 	)
 
+	dimenzije := dobiDimenzije(meje)
 	ozadje := narediOzadje(lucke, dimenzije)
 	for {
-		predvajajRun(lucke, dimenzije, ozadje)
+		predvajajRun(lucke, dimenzije, ozadje, output)
 	}
 }
 

@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 	"os"
+    "io"
 	"strconv"
 	"strings"
 )
@@ -36,6 +37,18 @@ func parsajCsv() (l Lucke) {
 	}
 
 	return
+}
+
+func dobiOutput() io.Writer {
+    if path := os.Getenv("STORZ_OUTPUT"); path != "" {
+        pipa, err := os.OpenFile(path, os.O_WRONLY, os.ModeNamedPipe)
+        if err != nil {
+            panic(err)
+        }
+        return pipa
+    }
+
+    return os.Stdout
 }
 
 func preberiStevilko(bes string) float64 {
