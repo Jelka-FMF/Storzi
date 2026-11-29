@@ -71,6 +71,14 @@ func parsajCsv() (l Lucke) {
 	return
 }
 
+func preberiStevilko(bes string) float64 {
+	st, err := strconv.ParseFloat(strings.TrimSpace(bes), 64)
+	if err != nil {
+		panic(err)
+	}
+	return st
+}
+
 func dobiOutput() io.Writer {
 	if path := os.Getenv("STORZ_OUTPUT"); path != "" {
 		pipa, err := os.OpenFile(path, os.O_WRONLY, os.ModeNamedPipe)
@@ -81,14 +89,6 @@ func dobiOutput() io.Writer {
 	}
 
 	return os.Stdout
-}
-
-func preberiStevilko(bes string) float64 {
-	st, err := strconv.ParseFloat(strings.TrimSpace(bes), 64)
-	if err != nil {
-		panic(err)
-	}
-	return st
 }
 
 func dobiMeje(lucke Lucke) (m Meje) {
@@ -108,4 +108,33 @@ func dobiMeje(lucke Lucke) (m Meje) {
 		m.Zmax = max(m.Zmax, p.Z)
 	}
 	return
+}
+
+const hexCrke = "0123456789abcdef"
+
+var outBuf []byte // globalna spremenljivka, zato da ni treba vsakič allocateat
+
+func outputtajFrame(frame []Barva, output io.Writer) {
+	n := len(frame)*6 + 2
+	if cap(outBuf) < n {
+		outBuf = make([]byte, n)
+	}
+	buf := outBuf[:n]
+
+	i := 1
+	for _, b := range frame {
+		s := buf[i : i+6 : i+6]
+		s[0] = hexCrke[b.R>>4]
+		s[1] = hexCrke[b.R&0x0f]
+		s[2] = hexCrke[b.G>>4]
+		s[3] = hexCrke[b.G&0x0f]
+		s[4] = hexCrke[b.B>>4]
+		s[5] = hexCrke[b.B&0x0f]
+		i += 6
+	}
+
+	buf[0] = '#'
+	buf[i] = '\n'
+
+	output.Write(buf)
 }
