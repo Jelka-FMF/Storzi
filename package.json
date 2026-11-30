@@ -1,11 +1,11 @@
 {
   "type": "module",
-  "packageManager": "npm@11.7.0",
+  "packageManager": "npm@12.2.3",
   "dependencies": {
     "jelka": "^0.3.0"
   },
   "devDependencies": {
-    "prettier": "^3.7.4"
+    "prettier": "^3.10.1"
   },
   "scripts": {
     "format": "prettier --write",
