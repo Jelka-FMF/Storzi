@@ -27,18 +27,18 @@ func razdalja(a Tocka, b Tocka) float64 {
 	return math.Sqrt(dx*dx + dy*dy + dz*dz)
 }
 
-func trajektorija(d Dimenzije, tau float64) Tocka {
+func trajektorija(dim Dimenzije, tau float64) Tocka {
 	// tau je med 0 in 1, gre od spodaj navzgor
 	// treba ga je še normalizirat, ker je zgoraj manjši r in posledično manjša hitrost
 	// koeficient normalizacijaTrajektorije dobimo empirično (kaj dobro zgleda)
 	tau = math.Pow(tau, normalizacijaTrajektorije)
 
 	phi := nObratov * 2 * math.Pi * tau
-	r := d.R * rTrajektorije * (1 - tau)
-	z := tau * d.H
+	r := dim.R * rTrajektorije * (1 - tau)
+	z := tau * dim.H
 	x := r * math.Cos(phi)
 	y := r * math.Sin(phi)
-	return Tocka{d.Dno.X + x, d.Dno.Y + y, d.Dno.Z + z}
+	return Tocka{dim.Dno.X + x, dim.Dno.Y + y, dim.Dno.Z + z}
 }
 
 func narediOzadje(lucke Lucke, dim Dimenzije) []Barva {
