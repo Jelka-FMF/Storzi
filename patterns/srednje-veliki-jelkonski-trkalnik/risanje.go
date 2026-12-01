@@ -11,27 +11,19 @@ type Dimenzije struct {
 	H, R float64
 }
 
-func dobiDimenzije(m Meje) (d Dimenzije) {
-	d.R = min(m.Xmax-m.Xmin, m.Ymax-m.Ymin) / 2
-	d.H = m.Zmax - m.Zmin
-	d.Dno = Tocka{(m.Xmax + m.Xmin) / 2, (m.Ymax + m.Ymin) / 2, m.Zmin}
+func dobiDimenzije(m Meje) (dim Dimenzije) {
+	dim.R = min(m.Xmax-m.Xmin, m.Ymax-m.Ymin) / 2
+	dim.H = m.Zmax - m.Zmin
+	dim.Dno = Tocka{(m.Xmax + m.Xmin) / 2, (m.Ymax + m.Ymin) / 2, m.Zmin}
 
-	d.Dno.Z += dvigDna * d.R
-	d.H -= dvigDna * d.R
+	dim.Dno.Z += dim.R * zamikDna
+	dim.H -= dim.R * (zamikDna + zamikVrha)
 	return
-}
-
-func dimmajBarvo(b Barva, svetlost float64) Barva {
-	// možna optimizacija: fixed point integer math
-	return Barva{
-		uint8(float64(b.R) * svetlost),
-		uint8(float64(b.G) * svetlost),
-		uint8(float64(b.B) * svetlost),
-	}
 }
 
 func razdalja(a Tocka, b Tocka) float64 {
 	dx, dy, dz := a.X-b.X, a.Y-b.Y, a.Z-b.Z
+	// možna optimizacija: returnam kvadrat razdalje in to upoštevam v callerju, da se izognem nepotrebnemu korenjenju
 	return math.Sqrt(dx*dx + dy*dy + dz*dz)
 }
 
@@ -49,7 +41,7 @@ func trajektorija(d Dimenzije, tau float64) Tocka {
 	return Tocka{d.Dno.X + x, d.Dno.Y + y, d.Dno.Z + z}
 }
 
-func narediOzadje(lucke Lucke, d Dimenzije) []Barva {
+func narediOzadje(lucke Lucke, dim Dimenzije) []Barva {
 	barvaOzadja := Barva{ozadjeR, ozadjeG, ozadjeB}
 	prazno := Barva{praznoR, praznoG, praznoB}
 
@@ -59,10 +51,11 @@ func narediOzadje(lucke Lucke, d Dimenzije) []Barva {
 			ozadje[i] = prazno
 			continue
 		}
-		xp, yp, zp := tocka.X-d.Dno.X, tocka.Y-d.Dno.Y, tocka.Z-d.Dno.Z
-		r := math.Sqrt(xp*xp + yp*yp)
 
-		rMax := d.R*(1-zp/d.H) - notranjiStozec*d.R
+		xp, yp, zp := tocka.X-dim.Dno.X, tocka.Y-dim.Dno.Y, tocka.Z-dim.Dno.Z
+		r := math.Sqrt(xp*xp + yp*yp)
+		rMax := dim.R * (1 - zp/dim.H) * notranjiStozec
+
 		if r <= rMax {
 			ozadje[i] = barvaOzadja
 		} else {
@@ -74,19 +67,19 @@ func narediOzadje(lucke Lucke, d Dimenzije) []Barva {
 
 func izrisiFramePotovanje(
 	lucke Lucke,
-	dimenzije Dimenzije,
+	dim Dimenzije,
 	ozadje []Barva,
 	barva1, barva2 Barva,
 	tauTrcenja float64,
-	t float64, // delež končanja animacije
+	del float64, // delež končanja animacije
 ) []Barva {
-	t = math.Pow(t, pospesekDelcev) // da občutek pospeševanja
-	rK := dimenzije.R * rKrogel
+	del = del * del // pospešek s=a t^2
+	rK := dim.R * rKrogel
 
-	tau1 := tauTrcenja * t
-	tau2 := 1 - (1-tauTrcenja)*t
-	poz1 := trajektorija(dimenzije, tau1)
-	poz2 := trajektorija(dimenzije, tau2)
+	tau1 := tauTrcenja * del
+	tau2 := 1 - (1-tauTrcenja)*del
+	poz1 := trajektorija(dim, tau1)
+	poz2 := trajektorija(dim, tau2)
 
 	buffer := slices.Clone(ozadje)
 	for i, tocka := range lucke.Tocke {
@@ -97,15 +90,16 @@ func izrisiFramePotovanje(
 		r2 := razdalja(poz2, tocka)
 		switch {
 		case r1 <= rK && r2 <= rK:
-			if rand.Uint32()&1 == 1 { // ko se krogli prekrivata, izbere barvo naključne krogle
+			// ko se krogli prekrivata, izbere barvo naključne krogle
+			if rand.Uint32()&1 == 1 {
 				buffer[i] = barva1
 			} else {
 				buffer[i] = barva2
 			}
 		case r1 <= rK:
-			buffer[i] = dimmajBarvo(barva1, 1-math.Pow(r1/rK, potencaPadanjaKrogel))
+			buffer[i] = potemniBarvo(barva1, 1-math.Pow(r1/rK, temnenjeKrogel))
 		case r2 <= rK:
-			buffer[i] = dimmajBarvo(barva2, 1-math.Pow(r2/rK, potencaPadanjaKrogel))
+			buffer[i] = potemniBarvo(barva2, 1-math.Pow(r2/rK, temnenjeKrogel))
 		}
 	}
 	return buffer
@@ -113,15 +107,15 @@ func izrisiFramePotovanje(
 
 func izrisiFrameEksplozija(
 	lucke Lucke,
-	dimenzije Dimenzije,
+	dim Dimenzije,
 	ozadje []Barva,
 	barva1, barva2 Barva,
 	tockaTrcenja Tocka,
-	t float64,
+	del float64,
 ) []Barva {
-	rK := dimenzije.R * rKrogel
-	lupinaEksplozije := lupinaEksplozije * dimenzije.R
-	rEksplozije := rK + (dimenzije.R-rK)*t*velikostEksplozije
+	rK := dim.R * rKrogel
+	lupinaEksplozije := dim.R * lupinaEksplozije
+	rEksplozije := rK + (dim.R-rK)*velikostEksplozije*del
 
 	buffer := slices.Clone(ozadje)
 	for i, tocka := range lucke.Tocke {
@@ -134,12 +128,22 @@ func izrisiFrameEksplozija(
 			continue
 		}
 		var barva Barva
-		if rand.Uint32()&1 == 1 { // Možna optimizacija: reusam rand.Uint64 za 63 boolov + guard
+		// možna optimizacija: reusam rand.Uint64 za 63 boolov + guard
+		if rand.Uint32()&1 == 1 {
 			barva = barva1
 		} else {
 			barva = barva2
 		}
-		buffer[i] = dimmajBarvo(barva, 1-math.Pow(dr/lupinaEksplozije, potencaPadanjaEksplozije))
+		buffer[i] = potemniBarvo(barva, 1-math.Pow(dr/lupinaEksplozije, temnenjeEksplozije))
 	}
 	return buffer
+}
+
+func potemniBarvo(b Barva, svetlost float64) Barva {
+	// možna optimizacija: fixed point integer math
+	return Barva{
+		uint8(float64(b.R) * svetlost),
+		uint8(float64(b.G) * svetlost),
+		uint8(float64(b.B) * svetlost),
+	}
 }

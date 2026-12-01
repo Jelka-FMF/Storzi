@@ -2,29 +2,32 @@ package main
 
 const (
 	fps           = 60
-	casPotovanja  = 6 // sekund
-	casEksplozije = 2
+	casPotovanja  = 4 // sekund
+	casEksplozije = 1 // sekund
 
-	nObratov       = 12
-	paddingTrcenja = 0.3 // delež trajektorije
-
-	rTrajektorije      = 0.85 // enote so delež r-ja jelke
-	rKrogel            = 0.3
-	velikostEksplozije = 6
-	lupinaEksplozije   = 0.3
-
-	notranjiStozec = 0.22
-	dvigDna        = 0.2
-
-	potencaPadanjaKrogel     = 3 // kako hitro pada svetlost v odvisnosti od r
-	potencaPadanjaEksplozije = 3
-
-	praznoR, praznoG, praznoB = 0, 0, 0
-	// praznoR, praznoG, praznoB = 20, 20, 20
-	ozadjeR, ozadjeG, ozadjeB = 0, 100, 150
-
+	nObratov                  = 7
+	paddingTrcenja            = 0.25 // delež trajektorije
 	normalizacijaTrajektorije = 1.6
-	pospesekDelcev            = 2
+
+	// kako hitro pada svetlost v odvisnosti od 1-r/r0
+	temnenjeKrogel     = 2
+	temnenjeEksplozije = 2
+
+	// barve
+	praznoR, praznoG, praznoB = 0, 0, 0
+	// praznoR, praznoG, praznoB = 40, 40, 40 // za debug
+	ozadjeR, ozadjeG, ozadjeB = 255, 255, 255
+
+	// naslednje enote so v deležu r-ja jelke
+	rTrajektorije      = 0.9
+	rKrogel            = 0.45
+	velikostEksplozije = 5
+	lupinaEksplozije   = 0.45
+
+	notranjiStozec = 0.5
+
+	zamikDna  = 0.3
+	zamikVrha = 0.1
 )
 
 var izbiraBarv = [...]Barva{
@@ -34,7 +37,6 @@ var izbiraBarv = [...]Barva{
 	{255, 255, 0},
 	{255, 0, 255},
 	{0, 255, 255},
-	{255, 255, 255},
 	{255, 175, 0},
 	{175, 0, 255},
 }
