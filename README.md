@@ -24,6 +24,9 @@ of Mathematics and Physics, University of Ljubljana.
 > for any other reason, you can instead check out [Jelkly](https://jelkly.fmf.uni-lj.si/docs).
 > It provides Scratch-like visual programming tool for creating and submitting
 > your own Jelka FMF patterns, without requiring any programming knowledge.
+> Alternatively, if you know Python, you can use [Jelkonda](https://jelkonda.fmf.uni-lj.si/),
+> our browser-based Python IDE for creating and submitting your own Jelka FMF patterns.
+> It does not require any additional software installation or knowledge of Git/GitHub.
 
 ### General Information
 
@@ -269,10 +272,12 @@ in this repository.
 * `defaults/` - Default Docker templates for patterns
   * `javascript/` - Default Docker template for JavaScript patterns
   * `python/` - Default Docker template for Python patterns
+  * ...
 
 * `images/` - Base Docker images for patterns
   * `javascript/` - Base Docker image for JavaScript patterns
   * `python/` - Base Docker image for Python patterns
+  * ...
 
 ## License
 
