@@ -1,12 +1,11 @@
-FROM rust:slim AS builder
+FROM rust:alpine AS builder
 
 WORKDIR /build
 COPY . .
-RUN rustup target add x86_64-unknown-linux-musl
-RUN cargo build --release --target x86_64-unknown-linux-musl
+RUN cargo build --release
 
 FROM scratch
 
-WORKDIR /run
-COPY --from=builder /build/target/x86_64-unknown-linux-musl/release/jelka-rs /run/jelka-rs
-ENTRYPOINT [ "/run/jelka-rs" ]
+WORKDIR /app
+COPY --from=builder /build/target/release/jelka /app/jelka
+ENTRYPOINT [ "/app/jelka" ]
