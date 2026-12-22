@@ -23,7 +23,7 @@ def callback(jelka: Jelka):
 
     for light, position in jelka.positions_normalized.items():
         # Get x, y coordinates and center them on the tree center
-        x, y, z = position[0], position[1], position[2]
+        x, y, _ = position[0], position[1], position[2]
 
         # Offset to center (0.5, 0.5) is the center of normalized coordinates
         x_centered = x - 0.25
