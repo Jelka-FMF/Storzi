@@ -1,6 +1,5 @@
-import math
-import time
 import random
+import time
 
 from jelka import Jelka
 from jelka.types import Color
@@ -30,7 +29,6 @@ def callback(jelka: Jelka):
             jelka.set_light(i, Color(0, 100, 150))
         elif ravnina(x, z, 0.1, jelka.frame - 60):
             jelka.set_light(i, Color(255, 0, 255))
-
         else:
             jelka.set_light(i, Color(255, 255, 0))
 
@@ -96,7 +94,6 @@ def back(jelka: Jelka):
             jelka.set_light(i, Color(0, 100, 150))
         elif ravnina(0.1, x, z, jelka.frame - 60):
             jelka.set_light(i, Color(255, 0, 255))
-
         else:
             jelka.set_light(i, Color(255, 255, 0))
 
