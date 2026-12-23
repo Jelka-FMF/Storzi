@@ -1,6 +1,10 @@
 import { initializeJelka } from 'jelka'
 import { basic, colors, lights, shapes } from 'jelka/interface'
 
+function randint(min, max) {
+  return Math.floor(Math.random() * (max - min + 1) + min)
+}
+
 initializeJelka()
 
 let zzzz = 0
