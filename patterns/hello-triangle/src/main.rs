@@ -87,11 +87,6 @@ fn run() -> Result<()> {
     let fps = 30;
     let frame_duration = Duration::from_secs_f64(1.0 / fps as f64);
 
-    writer
-        .get_ref()
-        .set_len(0)
-        .context("Unable to clear `/tmp/jelka`!")?;
-
     writeln!(
         writer,
         "#{{\"version\": 0, \"led_count\": {}, \"fps\": {}}}",
