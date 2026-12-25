@@ -4,19 +4,23 @@ import Text.Printf (printf)
 import Text.Read (readMaybe)
 import System.Environment (getEnv)
 import Data.List
+import qualified Data.Array as A
+import qualified Data.ByteString as B
 
--- 0,8.294433,-5.670322,26.206546
-
-ledCount, fps :: Int
 ledCount = 1000
-fps      = 60
+fps      = 30
+-- 24x40 resolution = 960px
+consecutive = 960
+horizontal  = 24
+vertical    = 40
 
 type Time     = Int
-type Id       = Int
 type Pos      = (Double, Double, Double)
-type Light    = (Id, Pos)
+type Light    = Pos
 type Range    = (Double, Double)
 type BoundBox = (Range, Range, Range)
+type Data     = B.ByteString
+type Frame    = B.ByteString
 
 splitOn :: Char -> String -> [String]
 splitOn d s = case break (== d) s of
@@ -24,8 +28,8 @@ splitOn d s = case break (== d) s of
   (a, _ : rest) -> a : splitOn d rest
 
 parseLine :: String -> Light
-parseLine line = (read id, (read x, read y, read z))
-  where id:x:y:z:_ = splitOn ',' line
+parseLine line = (read x, read y, read z)
+  where _:x:y:z:_ = splitOn ',' line
 
 first  (x, y, z) = x
 second (x, y, z) = y
@@ -35,10 +39,9 @@ boundbox lights = ((minimum xs, maximum xs),
                    (minimum ys, maximum ys),
                    (minimum zs, maximum zs))
   where
-    poss = map snd lights
-    xs = map first poss
-    ys = map second poss
-    zs = map third poss
+    xs = map first  lights
+    ys = map second lights
+    zs = map third  lights
 
 loadPositions :: IO [Light]
 loadPositions = do
@@ -46,29 +49,42 @@ loadPositions = do
   contents <- readFile path
   return $ map parseLine $ lines contents
 
+
 ars :: Range -> Double -> Double
 ars (x0, x1) x = (x - x0) / (x1 - x0)
 
-color :: BoundBox -> Time -> Light -> String
-color (_, _, rz) t (i, (x, y, z)) = printf "%02x%02x%02x" v v v
-  where v = round (255 * (ars rz z)) :: Integer
+getValue :: Frame -> Int -> Int -> Int
+getValue frame x y = fromIntegral $ B.index frame (x * horizontal + y)
 
-frame :: BoundBox -> [Light] -> Time -> String
-frame bb ps t = '#' : concatMap (color bb t) ps
+color :: BoundBox -> Frame  -> Light -> String
+color (rx, ry, rz) fr (x, y, z) = printf "%02x%02x%02x" vx vz vz
+  where
+    vz = round (255 * (ars rz z)) :: Int
+    vx = round (255 * (ars rx x)) :: Int
 
-loop :: BoundBox -> [Light] -> Time -> IO ()
-loop bb ps t = do
-  putStrLn (frame bb ps t)
+getFrameData :: Int -> Data -> Frame
+getFrameData k raw = B.take consecutive (B.drop (k * consecutive) raw)
+
+frame :: BoundBox -> Frame -> [Light] -> String
+frame bb fr ps = '#' : concatMap (color bb fr) ps
+
+loop :: Data -> BoundBox -> [Light] -> Time -> IO ()
+loop raw bb ps t = do
+  fr <- return $ getFrameData t raw
+  putStrLn (frame bb fr ps)
   hFlush stdout
   threadDelay (1000000 `div` fps)
   -- loop (t + 1)
 
 main :: IO ()
 main = do
+  -- frames <- loadFrames
   ps <- loadPositions
   bb <- return $ boundbox ps
+  frames <- B.readFile "frames.raw"
+  putStrLn $ show $ bb
 
   hSetBuffering stdout (BlockBuffering Nothing)
   putStrLn $ "#{\"version\": 0, \"led_count\": " ++ show ledCount ++ ", \"fps\": " ++ show fps ++ "}"
   hFlush stdout
-  loop bb ps 0
+  loop frames bb ps 0
