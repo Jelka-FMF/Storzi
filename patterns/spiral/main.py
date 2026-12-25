@@ -45,7 +45,7 @@ def callback(jelka: Jelka):
 
     for i in range(len(jelka.lights)):
         position = normalized[i]
-        if sphere.is_inside(position):
+        if sphere.contains(position):
             jelka.set_light(i, color)
         # else:
         #   jelka.set_light(i, Color(0, 0, 0))

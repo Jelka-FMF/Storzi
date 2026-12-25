@@ -40,7 +40,7 @@ def callback(jelka: Jelka):
 
     for light, position in jelka.positions_normalized.items():
         for j in range(0, 3):
-            if sph[j].is_inside(position):
+            if sph[j].contains(position):
                 jelka.set_light(light, cols[j])
 
 

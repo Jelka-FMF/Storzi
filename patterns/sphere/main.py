@@ -24,7 +24,7 @@ def callback(jelka: Jelka):
         color = Color(*[int(i * 255) for i in hls_to_rgb(*hls)])
 
     for light, position in jelka.positions_normalized.items():
-        if sphere.is_inside(position):
+        if sphere.contains(position):
             intensity = (sphere.center - position).magnitude() / radius
 
             jelka.set_light(

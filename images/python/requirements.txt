@@ -8,9 +8,9 @@ certifi==2026.11.20
     # via requests
 charset-normalizer==3.5.3
     # via requests
-idna==3.20
+idna==3.22
     # via requests
-jelka==0.0.10
+jelka==0.0.11
     # via -r requirements.in
 jelka-validator==1.0.2
     # via jelka
@@ -19,7 +19,7 @@ numpy==2.5.5
     #   -r requirements.in
     #   pandas
     #   scipy
-pandas==3.1.1
+pandas==3.1.2
     # via -r requirements.in
 pillow==13.0.0
     # via -r requirements.in
@@ -33,5 +33,5 @@ tzdata==2026.6
     # via
     #   pandas
     #   python-dateutil
-urllib3==2.8.0
+urllib3==2.8.1
     # via requests

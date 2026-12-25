@@ -75,7 +75,7 @@ def callback(jelka: Jelka):
         summed_count = 0
 
         for i in range(firework_count):
-            if spheres[i].is_inside(position) and not spheres_small[i].is_inside(position):
+            if spheres[i].contains(position) and not spheres_small[i].contains(position):
                 summed_color += firework_colors[i]
                 summed_count += 1
 
