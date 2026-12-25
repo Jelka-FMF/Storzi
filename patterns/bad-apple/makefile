@@ -1,9 +1,14 @@
 IMAGE     := jelka-hs
 POSITIONS := $(abspath ../../data/positions.csv)
+export JELKA_POSITIONS := $(POSITIONS)
 
-.DEFAULT_GOAL := run
+
+.DEFAULT_GOAL := local
 
 .PHONY: build run clean
+
+local:
+	runghc main.hs
 
 build:
 	docker build -t $(IMAGE) .
