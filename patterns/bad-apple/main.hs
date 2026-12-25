@@ -11,10 +11,12 @@ ledCount, fps :: Int
 ledCount = 1000
 fps      = 60
 
-type Time  = Int
-type Id    = Int
-type Pos   = (Double, Double, Double)
-type Light = (Id, Pos)
+type Time     = Int
+type Id       = Int
+type Pos      = (Double, Double, Double)
+type Light    = (Id, Pos)
+type Range    = (Double, Double)
+type BoundBox = (Range, Range, Range)
 
 splitOn :: Char -> String -> [String]
 splitOn d s = case break (== d) s of
@@ -28,8 +30,10 @@ parseLine line = (read id, (read x, read y, read z))
 first  (x, y, z) = x
 second (x, y, z) = y
 third  (x, y, z) = z
-boundbox :: [Light] -> String
-boundbox lights = show (minimum xs, maximum xs, minimum ys, maximum ys, minimum zs, maximum zs)
+boundbox :: [Light] -> BoundBox
+boundbox lights = ((minimum xs, maximum xs),
+                   (minimum ys, maximum ys),
+                   (minimum zs, maximum zs))
   where
     poss = map snd lights
     xs = map first poss
@@ -42,16 +46,19 @@ loadPositions = do
   contents <- readFile path
   return $ map parseLine $ lines contents
 
-color :: [Light] -> Time -> Id -> String
-color ps t i = printf "%02x%02x%02x" v (255 - v) (0 :: Int)
-  where v = (i + t) `mod` 256
+ars :: Range -> Double -> Double
+ars (x0, x1) x = (x - x0) / (x1 - x0)
 
-frame :: [Light] -> Time -> String
-frame ps t = '#' : concatMap (color ps t) [0 .. ledCount - 1]
+color :: BoundBox -> Time -> Light -> String
+color (_, _, rz) t (i, (x, y, z)) = printf "%02x%02x%02x" v v v
+  where v = round (255 * (ars rz z)) :: Integer
 
-loop :: [Light] -> Time -> IO ()
-loop ps t = do
-  putStrLn (frame ps t)
+frame :: BoundBox -> [Light] -> Time -> String
+frame bb ps t = '#' : concatMap (color bb t) ps
+
+loop :: BoundBox -> [Light] -> Time -> IO ()
+loop bb ps t = do
+  putStrLn (frame bb ps t)
   hFlush stdout
   threadDelay (1000000 `div` fps)
   -- loop (t + 1)
@@ -59,9 +66,9 @@ loop ps t = do
 main :: IO ()
 main = do
   ps <- loadPositions
-  -- putStrLn $ show $ boundbox ps
+  bb <- return $ boundbox ps
 
   hSetBuffering stdout (BlockBuffering Nothing)
   putStrLn $ "#{\"version\": 0, \"led_count\": " ++ show ledCount ++ ", \"fps\": " ++ show fps ++ "}"
   hFlush stdout
-  loop ps 0
+  loop bb ps 0
