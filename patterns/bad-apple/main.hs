@@ -56,11 +56,12 @@ ars (x0, x1) x = (x - x0) / (x1 - x0)
 getValue :: Frame -> Int -> Int -> Int
 getValue frame x y = fromIntegral $ B.index frame (x * horizontal + y)
 
-color :: BoundBox -> Frame  -> Light -> String
-color (rx, ry, rz) fr (x, y, z) = printf "%02x%02x%02x" vx vz vz
+color :: BoundBox -> Frame -> Light -> String
+color (rx, ry, rz) fr (x, y, z) = printf "%02x%02x%02x" v v v
   where
-    vz = round (255 * (ars rz z)) :: Int
-    vx = round (255 * (ars rx x)) :: Int
+    hor = round ((fromIntegral horizontal) * (ars rx x)) :: Int
+    ver = round ((fromIntegral vertical  ) * (ars rz z)) :: Int
+    v = getValue fr hor ver
 
 getFrameData :: Int -> Data -> Frame
 getFrameData k raw = B.take consecutive (B.drop (k * consecutive) raw)
@@ -74,7 +75,7 @@ loop raw bb ps t = do
   putStrLn (frame bb fr ps)
   hFlush stdout
   threadDelay (1000000 `div` fps)
-  -- loop (t + 1)
+  loop raw bb ps (t + 1)
 
 main :: IO ()
 main = do
