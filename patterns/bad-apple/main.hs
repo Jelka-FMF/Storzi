@@ -1,4 +1,5 @@
 import Control.Concurrent (threadDelay)
+import GHC.Clock (getMonotonicTimeNSec)
 import System.IO
 import Text.Printf (printf)
 import Text.Read (readMaybe)
@@ -9,9 +10,9 @@ import qualified Data.ByteString as B
 
 fps      = 30
 -- 24x40 resolution = 960px
-horizontal  = 24
-vertical    = 40
-consecutive = horizontal * vertical
+cols = 24
+rows = 40
+consecutive = cols * rows
 
 type Time     = Int
 type Pos      = (Double, Double, Double)
@@ -56,13 +57,13 @@ ars (x0, x1) x
    | otherwise = (x - x0) / (x1 - x0)
 
 getValue :: Frame -> Int -> Int -> Int
-getValue frame hor ver = fromIntegral $ B.index frame (ver * horizontal + hor)
+getValue frame hor ver = fromIntegral $ B.index frame (ver * cols + hor)
 
 color :: BoundBox -> Frame -> Light -> String
 color (rx, ry, rz) fr (x, y, z) = printf "%02x%02x%02x" v v v
   where
-    hor = min (horizontal - 1) $ floor ((fromIntegral horizontal) * (ars rx x))     :: Int
-    ver = min (vertical   - 1) $ floor ((fromIntegral vertical  ) * (1 - ars rz z)) :: Int
+    hor = min (cols - 1) $ floor ((fromIntegral cols) * (ars rx x))     :: Int
+    ver = min (rows   - 1) $ floor ((fromIntegral rows  ) * (1 - ars rz z)) :: Int
     v = getValue fr hor ver
 
 getFrameData :: Int -> Data -> Frame
@@ -71,15 +72,28 @@ getFrameData k raw = B.take consecutive (B.drop (k * consecutive) raw)
 frame :: BoundBox -> Frame -> [Light] -> String
 frame bb fr ps = '#' : concatMap (color bb fr) ps
 
-loop :: Data -> BoundBox -> [Light] -> Time -> Time -> IO ()
-loop raw bb ps n t
-  | t >= n = return ()
-  | otherwise = do
-    fr <- return $ getFrameData t raw
-    putStrLn (frame bb fr ps)
-    hFlush stdout
-    threadDelay (1000000 `div` fps)
-    loop raw bb ps n (t + 1)
+nowNs :: IO Int
+nowNs = fromIntegral <$> getMonotonicTimeNSec
+
+loop :: Data -> BoundBox -> [Light] -> Int -> IO ()
+loop raw bb ps n = do
+  start <- nowNs
+  let go prev = do
+        now <- nowNs
+        let t = (now - start) * fps `div` 1000000000
+        if t >= n
+          then return ()
+          else if t == prev
+            then do
+              -- same frame as last time: sleep until the next boundary
+              let next = start + (t + 1) * 1000000000 `div` fps
+              threadDelay (max 1 ((next - now) `div` 1000))
+              go prev
+            else do
+              putStrLn (frame bb (getFrameData t raw) ps)
+              hFlush stdout
+              go t
+  go (-1)
 
 main :: IO ()
 main = do
@@ -93,4 +107,4 @@ main = do
   hSetBuffering stdout (BlockBuffering Nothing)
   putStrLn $ "#{\"version\": 0, \"led_count\": " ++ show ledCount ++ ", \"fps\": " ++ show fps ++ "}"
   hFlush stdout
-  loop frames bb ps n 0
+  loop frames bb ps n
