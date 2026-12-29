@@ -10,8 +10,8 @@ const (
 	normalizacijaTrajektorije = 1.6
 
 	// kako hitro pada svetlost v odvisnosti od 1-r/r0
-	temnenjeKrogel     = 2
-	temnenjeEksplozije = 2
+	temnenjeKrogel     = 3
+	temnenjeEksplozije = 3
 
 	// barve
 	praznoR, praznoG, praznoB = 0, 0, 0
@@ -20,11 +20,11 @@ const (
 
 	// naslednje enote so v deležu r-ja jelke
 	rTrajektorije      = 0.9
-	rKrogel            = 0.45
+	rKrogel            = 0.4
+	lupinaEksplozije   = 0.4
 	velikostEksplozije = 5
-	lupinaEksplozije   = 0.45
 
-	notranjiStozec = 0.5
+	notranjiStozec = 0.4
 
 	zamikDna  = 0.3
 	zamikVrha = 0.1
@@ -41,11 +41,3 @@ var izbiraBarv = [...]Barva{
 	{175, 0, 255},
 }
 
-func main() {
-	lucke, meje, output := NastaviJelko(fps)
-	dimenzije := dobiDimenzije(meje)
-	ozadje := narediOzadje(lucke, dimenzije)
-	for {
-		predvajajRun(lucke, dimenzije, ozadje, output)
-	}
-}
