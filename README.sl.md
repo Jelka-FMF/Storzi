@@ -20,6 +20,9 @@ prikazani na uradni novoletni jelki Fakultete za matematiko in fiziko Univerze v
 > koli drugega razloga, si lahko ogledate [Jelkly](https://jelkly.fmf.uni-lj.si/docs).
 > Nudi orodje za vizualno programiranje, podobno Scratchu, za ustvarjanje in pošiljanje
 > svojih vzorcev za Jelko FMF, brez potrebe po znanju programiranja.
+> Če pa že znate programirati v Pythonu, lahko uporabite [Jelkondo](https://jelkonda.fmf.uni-lj.si/),
+> naše spletno okolje za programiranje in oddajanje vzorcev v Pythonu,
+> ki ne zahteva dodatne namestitve programske opreme ali znanja o Gitu/GitHubu.
 
 ### Splošne informacije
 
@@ -261,10 +264,12 @@ v tem repozitoriju.
 * `defaults/` - Privzete Docker predloge za vzorce
   * `javascript/` - Privzeta Docker predloga za JavaScript vzorce
   * `python/` - Privzeta Docker predloga za Python vzorce
+  * ...
 
-* `images/` - Osnovne Docker podobe za vzorce
-  * `javascript/` - Osnovna Docker podoba za JavaScript vzorce
-  * `python/` - Osnovna Docker podoba za Python vzorce
+* `images/` - Osnovne Docker slike za vzorce
+  * `javascript/` - Osnovna Docker slika za JavaScript vzorce
+  * `python/` - Osnovna Docker slika za Python vzorce
+  * ...
 
 ## Licenca
 
