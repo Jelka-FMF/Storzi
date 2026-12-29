@@ -6,6 +6,15 @@ import (
 	"time"
 )
 
+func main() {
+	lucke, meje, output := NastaviJelko(fps)
+	dimenzije := dobiDimenzije(meje)
+	ozadje := narediOzadje(lucke, dimenzije)
+	for {
+		predvajajRun(lucke, dimenzije, ozadje, output)
+	}
+}
+
 func predvajajRun(lucke Lucke, dimenzije Dimenzije, ozadje []Barva, output io.Writer) {
 	barva1, barva2 := izberiBarvi()
 	tauTrcenja := paddingTrcenja + rand.Float64()*(1-2*paddingTrcenja)
